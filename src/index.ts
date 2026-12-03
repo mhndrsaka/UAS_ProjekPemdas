@@ -7,10 +7,9 @@ type JenisPaket = "Reguler" | "Fast" | "Express" | "Kilat";
 type KategoriLayanan = "Kiloan" | "Satuan";
 type StatusPesanan =
   | "Antri"
-  | "Dicuci"
-  | "Disetrika"
-  | "Siap Diambil"
-  | "Selesai (Diambil)";
+  | "Proses"
+  | "Selesai"
+  | "Diambil"
 
 type MenuItemSatuan = {
   kode: number;
@@ -62,10 +61,9 @@ const KATALOG_SATUAN: MenuItemSatuan[] = [
 // Urutan tahapan pengerjaan cucian
 const ALUR_STATUS: StatusPesanan[] = [
   "Antri",
-  "Dicuci",
-  "Disetrika",
-  "Siap Diambil",
-  "Selesai (Diambil)",
+  "Proses",
+  "Selesai",
+  "Diambil",
 ];
 
 // Collection 1: Array untuk menyimpan seluruh riwayat pesanan secara berurutan
@@ -161,7 +159,6 @@ function hitungEstimasiPengambilan(
 
 /**
  * Menghitung tarif dan subtotal untuk Layanan Laundry Satuan.
- * Ketentuan: Hanya mendukung paket Reguler dan Kilat (Kilat = 2x harga Reguler).
  */
 function hitungTarifSatuan(
   item: MenuItemSatuan,
@@ -517,7 +514,6 @@ async function menuTambahPesanan(rl: readline.Interface): Promise<void> {
 
 /**
  * FITUR 2: Update Status & Pengambilan Cucian
- * Alur Status: Antri -> Dicuci -> Disetrika -> Siap Diambil -> Selesai (Diambil)
  */
 async function menuUpdateStatus(rl: readline.Interface): Promise<void> {
   console.log("\n--- [2] UPDATE STATUS & PENGAMBILAN CUCIAN ---");
@@ -539,7 +535,7 @@ async function menuUpdateStatus(rl: readline.Interface): Promise<void> {
   console.log(`- Layanan/Paket  : ${pesanan.kategori} (${pesanan.jenisPaket})`);
   console.log(`- Status Saat Ini: ${pesanan.status}`);
 
-  if (pesanan.status === "Selesai (Diambil)") {
+  if (pesanan.status === "Diambil") {
     console.log(
       "[INFO] Cucian ini sudah berstatus 'Selesai (Diambil)' dan tidak dapat diubah lagi."
     );
@@ -578,7 +574,7 @@ async function menuUpdateStatus(rl: readline.Interface): Promise<void> {
   }
 
   // Konfirmasi kecocokan No. Pesanan & Nama Pelanggan saat pengambilan barang
-  if (statusTujuan === "Selesai (Diambil)") {
+  if (statusTujuan === "Diambil") {
     console.log("\n--- KONFIRMASI SERAH TERIMA / PENGAMBILAN CUCIAN ---");
     console.log(
       "Untuk mencegah pakaian tertukar, verifikasi identitas pengambil:"
@@ -628,7 +624,7 @@ async function menuLihatDaftarPesanan(rl: readline.Interface): Promise<void> {
   if (pilihFilter === 1) {
     // Menggunakan perulangan & continue untuk melewati pesanan yang sudah selesai
     for (const p of daftarPesanan) {
-      if (p.status === "Selesai (Diambil)") {
+      if (p.status === "Diambil") {
         continue;
       }
       hasilFilter.push(p);
@@ -746,7 +742,7 @@ function menuLaporanKeuangan(): void {
       pendapatanKilat += p.totalBayar;
     }
 
-    if (p.status === "Selesai (Diambil)") {
+    if (p.status === "Diambil") {
       jumlahSelesai++;
     } else {
       jumlahAktif++;
@@ -770,46 +766,6 @@ function menuLaporanKeuangan(): void {
   console.log("============================================================\n");
 }
 
-// 6. INISIALISASI DATA CONTOH & PROGRAM UTAMA (MAIN LOOP)  
-
-/**
- * Mengisi 2 data contoh awal agar fitur Lihat Daftar, Cari Pesanan,
- * Update Status, dan Laporan Keuangan dapat langsung diuji saat demo UAS.
- */
-function muatDataAwal(): void {
-  const sekarang = new Date();
-
-  const item1 = hitungTarifKiloan(2, "Reguler", 3); // Cuci Setrika Reguler 3 kg = Rp 18.000
-  const kode1 = generateNoPesanan(sekarang, daftarPesanan, setNoPesanan);
-  simpanPesananKeSistem({
-    noPesanan: kode1,
-    namaPelanggan: "Budi Santoso",
-    tanggalPemesanan: formatTanggalWaktu(sekarang),
-    estimasiPengambilan: hitungEstimasiPengambilan(sekarang, "Reguler"),
-    kategori: "Kiloan",
-    jenisPaket: "Reguler",
-    daftarItem: [item1],
-    totalKuantitas: 3,
-    totalBayar: item1.subtotal,
-    status: "Siap Diambil",
-  });
-
-  const item2 = hitungTarifSatuan(KATALOG_SATUAN[5], "Kilat", 1); // Bed Cover Besar Kilat = Rp 50.000
-  const kode2 = generateNoPesanan(sekarang, daftarPesanan, setNoPesanan);
-  simpanPesananKeSistem({
-    noPesanan: kode2,
-    namaPelanggan: "Siti Aminah",
-    tanggalPemesanan: formatTanggalWaktu(sekarang),
-    estimasiPengambilan: hitungEstimasiPengambilan(sekarang, "Kilat"),
-    kategori: "Satuan",
-    jenisPaket: "Kilat",
-    daftarItem: [item2],
-    totalKuantitas: 1,
-    totalBayar: item2.subtotal,
-    status: "Dicuci",
-  });
-}
-
 async function main(): Promise<void> {
   const rl = readline.createInterface({ input, output });
 
@@ -819,7 +775,7 @@ async function main(): Promise<void> {
   do {
     console.log("============================================================");
     console.log("   SISTEM INFORMASI MANAJEMEN LAUNDRY KILOAN & SATUAN (CLI) ");
-    console.log("              Razi Laundry & Dry Cleaning Service           ");
+    console.log("              Razya Laundry & Dry Cleaning Service           ");
     console.log("============================================================");
     console.log("1. Tambah Pesanan Baru");
     console.log("2. Update Status & Pengambilan Cucian");
@@ -848,7 +804,7 @@ async function main(): Promise<void> {
         menuLaporanKeuangan();
         break;
       case 0:
-        console.log("\nTerima kasih telah menggunakan Sistem Razi Laundry. Sampai jumpa!");
+        console.log("\nTerima kasih telah menggunakan Sistem Razya Laundry. Sampai jumpa!");
         break;
     }
   } while (pilihanMenu !== 0);
