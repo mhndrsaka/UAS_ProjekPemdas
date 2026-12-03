@@ -10,11 +10,11 @@ Aplikasi berbasis **CLI (Command Line Interface) / Terminal** yang dikembangkan 
 Program Studi D3 Teknologi Informasi, Fakultas Vokasi  
 Universitas Brawijaya, Malang (2026)
 
-| No | NIM | Nama Lengkap |
-| :-: | :--- | :--- |
-| 1 | `263140700111026` | Mahendra Saka  |
-| 2 | `263140707111128` | Nabila Azka Zhufaira |
-| 3 | `263140707111134` | Sophia Adelia Nabila |
+| No | NIM | Nama Lengkap | Username GitHub |
+| :-: | :--- | :--- | :--- |
+| 1 | `263140700111026` | Mahendra Saka | [@mhndrsaka] |
+| 2 | `263140707111128` | Nabila Azka Zhufaira | [@woognib] |
+| 3 | `263140707111134` | Sophia Adelia Nabila | [@sofiejjang] |
 
 ---
 
