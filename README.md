@@ -80,26 +80,19 @@ kecil : 10rb (reguler) sedang : 15rb (reguler) besar : 20rb (reguler)
 2.	Bed cover kecil : 15rb (reguler) sedang : 20rb (reguler) besar 25rb (reguler) 
 (Kilat : 2 kali harga Reguler) 
 3.	Sepatu  
-25rb (reguler) 
-(Kilat : 2 kali harga Reguler) 
+25rb (reguler) (Kilat : 2 kali harga Reguler) 
 4.	Kemeja 
-13rb (reguler) 
-(Kilat : 2 kali harga Reguler) 
+13rb (reguler) (Kilat : 2 kali harga Reguler) 
 5.	Celana  
-12rb (reguler) 
-(Kilat : 2 kali harga Reguler) 
+12rb (reguler) (Kilat : 2 kali harga Reguler) 
 6.	Kebaya 
-17rb (reguler) 
-(Kilat : 2 kali harga Reguler) 
+17rb (reguler) (Kilat : 2 kali harga Reguler) 
 7.	Jas 
-20rb (reguler) 
-(Kilat : 2 kali harga Reguler) 
+20rb (reguler) (Kilat : 2 kali harga Reguler) 
 8.	Setelan jas 
-25rb (reguler) 
-(Kilat : 2 kali harga Reguler)  
+25rb (reguler) (Kilat : 2 kali harga Reguler)  
 9.	Baju kaos 
-10rb (Reguler) 
-(Kilat : 2 kali harga Reguler) 
+10rb (Reguler) (Kilat : 2 kali harga Reguler) 
 
 ---
 
