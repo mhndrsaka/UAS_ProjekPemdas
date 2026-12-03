@@ -43,7 +43,7 @@ Berdasarkan hasil survei langsung (*onsite visit*) dan wawancara dengan pemilik 
 
 ##  Solusi & Fitur Utama
 
-Sistem CLI ini dirancang khusus untuk staf kasir dan pemilik usaha dengan menu interaktif sebagai berikut:
+Sistem CLI ini dirancang khusus untuk pemilik mitra dengan menu interaktif sebagai berikut:
 
 1. **Tambah Pesanan Baru**
    * Mendukung kategori **Laundry Kiloan** (paket *Reguler, Fast, Express, Kilat*) dan **Laundry Satuan** (13 varian barang dengan paket *Reguler* dan *Kilat*).
