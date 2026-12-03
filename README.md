@@ -1,10 +1,10 @@
-# 🧺 Sistem Informasi Pengelolaan Laundry Kiloan & Satuan (CLI)
+#  Sistem Informasi Pengelolaan Laundry Kiloan & Satuan (CLI)
 
 Aplikasi berbasis **CLI (Command Line Interface) / Terminal** yang dikembangkan menggunakan **TypeScript** dan **Node.js** untuk membantu digitalisasi operasional harian UMKM usaha laundry. Proyek ini disusun sebagai tugas **UAS Project Based Learning** mata kuliah **Dasar Pemrograman**.
 
 ---
 
-## 👥 Identitas Kelompok
+##  Identitas Kelompok
 
 **Kelompok 4 — Kelas T1I**  
 Program Studi D3 Teknologi Informasi, Fakultas Vokasi  
@@ -18,7 +18,7 @@ Universitas Brawijaya, Malang (2026)
 
 ---
 
-## 🏪 Profil Singkat Mitra
+##  Profil Singkat Mitra
 
 * **Nama Mitra:** Razya Laundry & Dry Cleaning Service
 * **Alamat:** Jl. Ters. Wijaya Kusuma No.46, Lowokwaru, Kec. Lowokwaru, Kota Malang, Jawa Timur 65141
@@ -26,7 +26,7 @@ Universitas Brawijaya, Malang (2026)
 
 ---
 
-## 📌 Permasalahan yang Diselesaikan
+##  Permasalahan yang Diselesaikan
 
 Berdasarkan hasil survei langsung (*onsite visit*) dan wawancara dengan pemilik mitra, pencatatan manual berbasis kertas menimbulkan empat kendala operasional utama:
 
@@ -41,7 +41,7 @@ Berdasarkan hasil survei langsung (*onsite visit*) dan wawancara dengan pemilik 
 
 ---
 
-## 💡 Solusi & Fitur Utama
+##  Solusi & Fitur Utama
 
 Sistem CLI ini dirancang khusus untuk staf kasir dan pemilik usaha dengan menu interaktif sebagai berikut:
 
@@ -61,7 +61,7 @@ Sistem CLI ini dirancang khusus untuk staf kasir dan pemilik usaha dengan menu i
 
 ---
 
-## 💰 Ringkasan Tarif & Estimasi Layanan
+##  Ringkasan Tarif & Estimasi Layanan
 
 ### A. Laundry Kiloan
 | Paket | Estimasi Selesai | Cuci Kering (/kg) | Cuci Setrika (/kg) | Setrika Saja (/kg) |
@@ -76,7 +76,7 @@ Tersedia 13 varian item (Selimut Kecil/Sedang/Besar, Bed Cover Kecil/Sedang/Besa
 
 ---
 
-## 🛠️ Penerapan Konsep Dasar Pemrograman (TypeScript)
+##  Penerapan Konsep Dasar Pemrograman (TypeScript)
 
 * **Tipe Data & Struktur Data:** Menggunakan tipe primitif (`string`, `number`, `boolean`), *Union Types*, *Custom Types* (`Pesanan`, `DetailItemPesanan`, `MenuItemSatuan`), serta *Object* bersarang.
 * **Collection:**
@@ -89,7 +89,7 @@ Tersedia 13 varian item (Selimut Kecil/Sedang/Besar, Bed Cover Kecil/Sedang/Besa
 
 ---
 
-## 📁 Struktur Folder Proyek
+##  Struktur Folder Proyek
 
 ```text
 UAS_ProjekPemdas/
@@ -103,7 +103,7 @@ UAS_ProjekPemdas/
 
 ---
 
-## 🚀 Cara Menjalankan Program
+##  Cara Menjalankan Program
 
 ### Prasyarat
 * **Node.js** versi 18 atau lebih baru (untuk mendukung modul `readline/promises`).
