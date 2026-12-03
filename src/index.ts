@@ -258,7 +258,7 @@ function simpanPesananKeSistem(pesanan: Pesanan): void {
  */
 function cetakNotaTransaksi(pesanan: Pesanan): void {
   console.log("\n============================================================");
-  console.log("          RAZI LAUNDRY & DRY CLEANING SERVICE               ");
+  console.log("          RAZYA LAUNDRY & DRY CLEANING SERVICE               ");
   console.log("         Jl. Joyo Kusuma No. 46, Kota Malang                ");
   console.log("============================================================");
   console.log(`No. Pesanan     : ${pesanan.noPesanan}`);
