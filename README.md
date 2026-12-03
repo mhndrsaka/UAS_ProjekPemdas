@@ -78,23 +78,23 @@ Tersedia 13 varian item (Selimut Kecil/Sedang/Besar, Bed Cover Kecil/Sedang/Besa
 kecil : 10rb (reguler)
 sedang : 15rb (reguler)
 besar : 20rb (reguler) 
-2.	Bed cover
+2.	Bed cover :
 kecil : 15rb (reguler)
 sedang : 20rb (reguler)
 besar 25rb (reguler) 
-3.	Sepatu  
+3.	Sepatu :
 25rb (reguler)
-4.	Kemeja 
+4.	Kemeja :
 13rb (reguler)
-5.	Celana  
+5.	Celana :
 12rb (reguler)
-6.	Kebaya 
+6.	Kebaya :
 17rb (reguler)
-7.	Jas 
+7.	Jas :
 20rb (reguler) 
-8.	Setelan jas 
+8.	Setelan jas :
 25rb (reguler)  
-9.	Baju kaos 
+9.	Baju kaos :
 10rb (Reguler) 
 
 ---
