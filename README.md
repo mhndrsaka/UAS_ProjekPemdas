@@ -74,28 +74,28 @@ Sistem CLI ini dirancang khusus untuk staf kasir dan pemilik usaha dengan menu i
 ### B. Laundry Satuan
 Tersedia 13 varian item (Selimut Kecil/Sedang/Besar, Bed Cover Kecil/Sedang/Besar, Sepatu, Kemeja, Celana, Kebaya, Jas, Setelan Jas, dan Baju Kaos) dengan pilihan paket **Reguler (+3 Hari)** atau **Kilat (+6 Jam, tarif 2x Reguler)**.
 
-1.	Selimut :  
-kecil : 10rb (reguler)
-sedang : 15rb (reguler)
-besar : 20rb (reguler) 
-2.	Bed cover :
-kecil : 15rb (reguler)
-sedang : 20rb (reguler)
-besar 25rb (reguler) 
-3.	Sepatu :
-25rb (reguler)
-4.	Kemeja :
-13rb (reguler)
-5.	Celana :
-12rb (reguler)
-6.	Kebaya :
-17rb (reguler)
-7.	Jas :
-20rb (reguler) 
-8.	Setelan jas :
-25rb (reguler)  
-9.	Baju kaos :
-10rb (Reguler) 
+1. **Selimut**
+   - Kecil : 10rb (Reguler)
+   - Sedang : 15rb (Reguler)
+   - Besar : 20rb (Reguler)
+2. **Bed Cover**
+   - Kecil : 15rb (Reguler)
+   - Sedang : 20rb (Reguler)
+   - Besar : 25rb (Reguler)
+3. **Sepatu**
+   - 25rb (Reguler)
+4. **Kemeja**
+   - 13rb (Reguler)
+5. **Celana**
+   - 12rb (Reguler)
+6. **Kebaya**
+   - 17rb (Reguler)
+7. **Jas**
+   - 20rb (Reguler)
+8. **Setelan Jas**
+   - 25rb (Reguler)
+9. **Baju Kaos**
+   - 10rb (Reguler)
 
 ---
 
