@@ -815,7 +815,7 @@ async function main(): Promise<void> {
 
   let pilihanMenu = -1;
 
-  // Menggunakan perulangan do...while agar menu tampil minimal sekali hingga user memilih 0
+  // Menggunakan perulangan do...while agar menu tampil minimal sekali hingga user memilih 0 belajar commit
   do {
     console.log("============================================================");
     console.log("   SISTEM INFORMASI MANAJEMEN LAUNDRY KILOAN & SATUAN (CLI) ");
