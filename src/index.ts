@@ -565,3 +565,197 @@ async function menuLihatDaftarPesanan(rl: readline.Interface): Promise<void> {
   console.log("1. Pesanan Aktif Saja (Belum Diambil)");
   console.log("2. Filter Berdasarkan Status Tertentu");
   console.log("3. Semua Riwayat Pesanan");
+
+  const pilihFilter = await bacaPilihanAngka(rl, "Pilihan Filter (1-3): ", 1, 3);
+  let hasilFilter: Pesanan[] = [];
+
+  if (pilihFilter === 1) {
+    for (const p of daftarPesanan) {
+      if (p.status === "Diambil") {
+        continue;
+      }
+      hasilFilter.push(p);
+    }
+  } else if (pilihFilter === 2) {
+    console.log("\nPilih Status yang Dicari:");
+    for (let i = 0; i < ALUR_STATUS.length; i++) {
+      console.log(`${i + 1}. ${ALUR_STATUS[i]}`);
+    }
+    const idxStatus = await bacaPilihanAngka(
+      rl,
+      `Pilihan (1-${ALUR_STATUS.length}): `,
+      1,
+      ALUR_STATUS.length
+    );
+    const targetStatus = ALUR_STATUS[idxStatus - 1];
+    hasilFilter = daftarPesanan.filter((p) => p.status === targetStatus);
+  } else {
+    hasilFilter = [...daftarPesanan];
+  }
+
+  if (hasilFilter.length === 0) {
+    console.log("\n[INFO] Tidak ada pesanan yang sesuai dengan filter tersebut.");
+    return;
+  }
+
+  console.log(
+    "\n=========================================================================================================="
+  );
+  console.log(
+    "No. Pesanan | Nama Pelanggan     | Jenis Paket       | Berat/Qty | Est. Pengambilan | Status"
+  );
+  console.log(
+    "----------------------------------------------------------------------------------------------------------"
+  );
+
+  for (const p of hasilFilter) {
+    const infoPaket = `${p.kategori} (${p.jenisPaket})`;
+    const infoQty =
+      p.kategori === "Kiloan"
+        ? `${p.totalKuantitas} kg`
+        : `${p.totalKuantitas} pcs`;
+
+    console.log(
+      `${p.noPesanan.padEnd(11, " ")} | ${p.namaPelanggan
+        .slice(0, 18)
+        .padEnd(18, " ")} | ${infoPaket.padEnd(17, " ")} | ${infoQty.padEnd(
+        9,
+        " "
+      )} | ${p.estimasiPengambilan.padEnd(16, " ")} | ${p.status}`
+    );
+  }
+  console.log(
+    "=========================================================================================================="
+  );
+  console.log(`Menampilkan ${hasilFilter.length} pesanan.\n`);
+}
+
+// menu 4: cari detail pesanan berdasarkan nomor pesanan
+async function menuCariPesanan(rl: readline.Interface): Promise<void> {
+  console.log("\n--- [4] CARI PESANAN ---");
+  const kataKunci = (
+    await bacaTeksWajib(rl, "Masukkan No. Pesanan (misal: 231126-01): ")
+  ).toUpperCase();
+
+  const ditemukan = mapPesanan.get(kataKunci);
+
+  if (!ditemukan) {
+    console.log(
+      `[!] Pesanan dengan No. Pesanan "${kataKunci}" tidak ditemukan di sistem.`
+    );
+    return;
+  }
+
+  console.log("\n[DITEMUKAN] Berikut detail lengkap nota dan status terakhir:");
+  cetakNotaTransaksi(ditemukan);
+}
+
+// menu 5: rekap laporan keuangan dan volume cucian untuk pemilik
+function menuLaporanKeuangan(): void {
+  console.log("\n============================================================");
+  console.log("         DASHBOARD LAPORAN KEUANGAN (PEMILIK USAHA)         ");
+  console.log("============================================================");
+
+  let totalTransaksi = daftarPesanan.length;
+  let totalBeratKiloan = 0;
+  let totalItemSatuan = 0;
+  let totalPendapatan = 0;
+
+  let pendapatanReguler = 0;
+  let pendapatanFast = 0;
+  let pendapatanExpress = 0;
+  let pendapatanKilat = 0;
+
+  let jumlahAktif = 0;
+  let jumlahSelesai = 0;
+
+  for (const p of daftarPesanan) {
+    totalPendapatan += p.totalBayar;
+
+    if (p.kategori === "Kiloan") {
+      totalBeratKiloan += p.totalKuantitas;
+    } else {
+      totalItemSatuan += p.totalKuantitas;
+    }
+
+    if (p.jenisPaket === "Reguler") {
+      pendapatanReguler += p.totalBayar;
+    } else if (p.jenisPaket === "Fast") {
+      pendapatanFast += p.totalBayar;
+    } else if (p.jenisPaket === "Express") {
+      pendapatanExpress += p.totalBayar;
+    } else if (p.jenisPaket === "Kilat") {
+      pendapatanKilat += p.totalBayar;
+    }
+
+    if (p.status === "Diambil") {
+      jumlahSelesai++;
+    } else {
+      jumlahAktif++;
+    }
+  }
+
+  console.log(`Total Transaksi Masuk     : ${totalTransaksi} transaksi`);
+  console.log(`  - Pesanan Aktif         : ${jumlahAktif} pesanan`);
+  console.log(`  - Selesai (Diambil)     : ${jumlahSelesai} pesanan`);
+  console.log(`Total Pelanggan Unik      : ${setPelangganUnik.size} pelanggan`);
+  console.log(`Total Volume Kiloan       : ${totalBeratKiloan.toFixed(2)} kg`);
+  console.log(`Total Volume Satuan       : ${totalItemSatuan} pcs`);
+  console.log("------------------------------------------------------------");
+  console.log("Rincian Pendapatan Berdasarkan Jenis Paket:");
+  console.log(`  1. Paket Reguler        : ${formatRupiah(pendapatanReguler)}`);
+  console.log(`  2. Paket Fast           : ${formatRupiah(pendapatanFast)}`);
+  console.log(`  3. Paket Express        : ${formatRupiah(pendapatanExpress)}`);
+  console.log(`  4. Paket Kilat          : ${formatRupiah(pendapatanKilat)}`);
+  console.log("------------------------------------------------------------");
+  console.log(`TOTAL PENDAPATAN (OMZET)  : ${formatRupiah(totalPendapatan)}`);
+  console.log("============================================================\n");
+}
+
+// alur menu utama aplikasi
+async function main(): Promise<void> {
+  const rl = readline.createInterface({ input, output });
+
+  let pilihanMenu = -1;
+
+  do {
+    console.log("============================================================");
+    console.log("   SISTEM INFORMASI MANAJEMEN LAUNDRY KILOAN & SATUAN (CLI) ");
+    console.log("              Razya Laundry & Dry Cleaning Service           ");
+    console.log("============================================================");
+    console.log("1. Tambah Pesanan Baru");
+    console.log("2. Update Status & Pengambilan Cucian");
+    console.log("3. Lihat Daftar Pesanan");
+    console.log("4. Cari Pesanan (No. Pesanan)");
+    console.log("5. Laporan Keuangan (Dashboard Pemilik)");
+    console.log("0. Keluar");
+    console.log("------------------------------------------------------------");
+
+    pilihanMenu = await bacaPilihanAngka(rl, "Pilih Menu (0-5): ", 0, 5);
+
+    switch (pilihanMenu) {
+      case 1:
+        await menuTambahPesanan(rl);
+        break;
+      case 2:
+        await menuUpdateStatus(rl);
+        break;
+      case 3:
+        await menuLihatDaftarPesanan(rl);
+        break;
+      case 4:
+        await menuCariPesanan(rl);
+        break;
+      case 5:
+        menuLaporanKeuangan();
+        break;
+      case 0:
+        console.log("\nTerima kasih telah menggunakan Sistem Razya Laundry. Sampai jumpa!");
+        break;
+    }
+  } while (pilihanMenu !== 0);
+
+  rl.close();
+}
+
+main();
