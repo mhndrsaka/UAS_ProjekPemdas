@@ -80,7 +80,7 @@ function formatTanggalWaktu(tanggal: Date): string {
   const yyyy = tanggal.getFullYear();
   const jam = String(tanggal.getHours()).padStart(2, "0");
   const menit = String(tanggal.getMinutes()).padStart(2, "0");
-  return ${dd}/${mm}/${yyyy} ${jam}:${menit};
+  return `${dd}/${mm}/${yyyy} ${jam}:${menit}`;
 }
 
 // buat nomor pesanan unik otomatis format DDMMYY-XX (contoh: 241126-01)
@@ -92,7 +92,7 @@ function generateNoPesanan(
   const dd = String(tanggal.getDate()).padStart(2, "0");
   const mm = String(tanggal.getMonth() + 1).padStart(2, "0");
   const yy = String(tanggal.getFullYear()).slice(-2);
-  const prefixTanggal = ${dd}${mm}${yy};
+  const prefixTanggal = `${dd}${mm}${yy}`;
 
   let urutanHarian = 1;
   for (const p of riwayat) {
@@ -101,12 +101,12 @@ function generateNoPesanan(
     }
   }
 
-  let nomorBaru = ${prefixTanggal}-${String(urutanHarian).padStart(2, "0")};
+  let nomorBaru = `${prefixTanggal}-${String(urutanHarian).padStart(2, "0")}`;
 
   // pastikan nomor belum terpakai
   while (kodeTerdaftar.has(nomorBaru)) {
     urutanHarian++;
-    nomorBaru = ${prefixTanggal}-${String(urutanHarian).padStart(2, "0")};
+    nomorBaru = `${prefixTanggal}-${String(urutanHarian).padStart(2, "0")}`;
   }
 
   return nomorBaru;
