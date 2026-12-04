@@ -152,3 +152,416 @@ function hitungTarifSatuan(
   };
 }
 
+// hitung tarif kiloan (setrika saja = 60% dari tarif cuci setrika)
+function hitungTarifKiloan(
+  kodeJenisKiloan: number,
+  paket: JenisPaket,
+  beratKg: number
+): DetailItemPesanan {
+  let tarifCuciKering = 0;
+  let tarifCuciSetrika = 0;
+
+  switch (paket) {
+    case "Reguler":
+      tarifCuciKering = 5000;
+      tarifCuciSetrika = 6000;
+      break;
+    case "Fast":
+      tarifCuciKering = 6000;
+      tarifCuciSetrika = 7000;
+      break;
+    case "Express":
+      tarifCuciKering = 7000;
+      tarifCuciSetrika = 8000;
+      break;
+    case "Kilat":
+      tarifCuciKering = 5000 * 2;
+      tarifCuciSetrika = 6000 * 2;
+      break;
+  }
+
+  let namaLayanan = "";
+  let hargaPerKg = 0;
+  let keterangan = "";
+
+  if (kodeJenisKiloan === 1) {
+    namaLayanan = "Kiloan - Cuci Kering";
+    hargaPerKg = tarifCuciKering;
+  } else if (kodeJenisKiloan === 2) {
+    namaLayanan = "Kiloan - Cuci Setrika";
+    hargaPerKg = tarifCuciSetrika;
+  } else {
+    namaLayanan = "Kiloan - Setrika Saja";
+    hargaPerKg = Math.round(0.6 * tarifCuciSetrika);
+    keterangan = `60% dari tarif Cuci Setrika (${formatRupiah(tarifCuciSetrika)}/kg)`;
+  }
+
+  const subtotal = Math.round(hargaPerKg * beratKg);
+
+  return {
+    namaLayanan,
+    kuantitas: beratKg,
+    satuan: "kg",
+    hargaDasar: hargaPerKg,
+    subtotal,
+    keterangan,
+  };
+}
+
+function simpanPesananKeSistem(pesanan: Pesanan): void {
+  daftarPesanan.push(pesanan);
+  mapPesanan.set(pesanan.noPesanan, pesanan);
+  setNoPesanan.add(pesanan.noPesanan);
+  setPelangganUnik.add(pesanan.namaPelanggan.trim().toLowerCase());
+}
+
+// cetak nota transaksi ke terminal
+function cetakNotaTransaksi(pesanan: Pesanan): void {
+  console.log("\n============================================================");
+  console.log("          RAZI LAUNDRY & DRY CLEANING SERVICE               ");
+  console.log("         Jl. Joyo Kusuma No. 46, Kota Malang                ");
+  console.log("============================================================");
+  console.log(`No. Pesanan     : ${pesanan.noPesanan}`);
+  console.log(`Nama Pelanggan  : ${pesanan.namaPelanggan}`);
+  console.log(`Tgl. Pemesanan  : ${pesanan.tanggalPemesanan}`);
+  console.log(`Est. Pengambilan: ${pesanan.estimasiPengambilan}`);
+  console.log(`Kategori / Paket: ${pesanan.kategori} - ${pesanan.jenisPaket}`);
+  console.log(`Status Cucian   : ${pesanan.status}`);
+  console.log("------------------------------------------------------------");
+  console.log("Rincian Layanan:");
+
+  for (let i = 0; i < pesanan.daftarItem.length; i++) {
+    const item = pesanan.daftarItem[i];
+    console.log(
+      `${i + 1}. ${item.namaLayanan} (${item.kuantitas} ${item.satuan} x ${formatRupiah(
+        item.hargaDasar
+      )}) = ${formatRupiah(item.subtotal)}`
+    );
+    if (item.keterangan) {
+      console.log(`   Catatan: ${item.keterangan}`);
+    }
+  }
+
+  console.log("------------------------------------------------------------");
+  const labelTotalQty =
+    pesanan.kategori === "Kiloan"
+      ? `${pesanan.totalKuantitas} kg`
+      : `${pesanan.totalKuantitas} pcs`;
+  console.log(`Total Berat/Item: ${labelTotalQty}`);
+  console.log(`TOTAL BAYAR     : ${formatRupiah(pesanan.totalBayar)}`);
+  console.log("============================================================\n");
+}
+
+// validasi input terminal supaya tidak kosong atau salah format
+async function bacaTeksWajib(
+  rl: readline.Interface,
+  pertanyaan: string
+): Promise<string> {
+  let hasil = "";
+  while (hasil.trim().length === 0) {
+    hasil = await rl.question(pertanyaan);
+    if (hasil.trim().length === 0) {
+      console.log("[!] Input tidak boleh kosong. Silakan isi kembali.");
+    }
+  }
+  return hasil.trim();
+}
+
+async function bacaPilihanAngka(
+  rl: readline.Interface,
+  pertanyaan: string,
+  min: number,
+  max: number
+): Promise<number> {
+  let angka = NaN;
+  while (isNaN(angka) || !Number.isInteger(angka) || angka < min || angka > max) {
+    const raw = await rl.question(pertanyaan);
+    angka = Number(raw.trim());
+    if (isNaN(angka) || !Number.isInteger(angka) || angka < min || angka > max) {
+      console.log(`[!] Pilihan tidak valid. Masukkan angka ${min} sampai ${max}.`);
+    }
+  }
+  return angka;
+}
+
+async function bacaAngkaPositif(
+  rl: readline.Interface,
+  pertanyaan: string,
+  harusBilanganBulat: boolean
+): Promise<number> {
+  let nilai = NaN;
+  while (
+    isNaN(nilai) ||
+    nilai <= 0 ||
+    (harusBilanganBulat && !Number.isInteger(nilai))
+  ) {
+    const raw = await rl.question(pertanyaan);
+    // ubah koma ke titik kalau user input berat desimal pakai koma (misal 2,5)
+    nilai = Number(raw.trim().replace(",", "."));
+    if (
+      isNaN(nilai) ||
+      nilai <= 0 ||
+      (harusBilanganBulat && !Number.isInteger(nilai))
+    ) {
+      const pesanError = harusBilanganBulat
+        ? "[!] Jumlah barang harus berupa bilangan bulat lebih dari 0."
+        : "[!] Berat cucian (kg) harus berupa angka lebih dari 0.";
+      console.log(pesanError);
+    }
+  }
+  return nilai;
+}
+
+// menu 1: tambah pesanan baru
+async function menuTambahPesanan(rl: readline.Interface): Promise<void> {
+  console.log("\n--- [1] TAMBAH PESANAN BARU ---");
+  const namaPelanggan = await bacaTeksWajib(rl, "Masukkan Nama Pelanggan: ");
+
+  console.log("\nPilih Kategori Layanan:");
+  console.log("1. Laundry Kiloan");
+  console.log("2. Laundry Satuan");
+  const pilihKategori = await bacaPilihanAngka(rl, "Pilihan (1-2): ", 1, 2);
+
+  const kategori: KategoriLayanan = pilihKategori === 1 ? "Kiloan" : "Satuan";
+  let jenisPaket: JenisPaket = "Reguler";
+
+  if (kategori === "Kiloan") {
+    console.log("\nPilih Jenis Paket Laundry Kiloan:");
+    console.log("1. Reguler (Estimasi 3 hari)");
+    console.log("2. Fast    (Estimasi 2 hari)");
+    console.log("3. Express (Estimasi 1 hari)");
+    console.log("4. Kilat   (Estimasi 6 jam - Tarif 2x Reguler)");
+    const pilihPaket = await bacaPilihanAngka(rl, "Pilihan Paket (1-4): ", 1, 4);
+
+    switch (pilihPaket) {
+      case 1:
+        jenisPaket = "Reguler";
+        break;
+      case 2:
+        jenisPaket = "Fast";
+        break;
+      case 3:
+        jenisPaket = "Express";
+        break;
+      case 4:
+        jenisPaket = "Kilat";
+        break;
+    }
+  } else {
+    // aturan laundry satuan: hanya tersedia paket reguler dan kilat
+    console.log("\nPilih Jenis Paket Laundry Satuan (Hanya Reguler / Kilat):");
+    console.log("1. Reguler (Estimasi 3 hari)");
+    console.log("2. Kilat   (Estimasi 6 jam - Tarif 2x Reguler)");
+    const pilihPaketSatuan = await bacaPilihanAngka(
+      rl,
+      "Pilihan Paket (1-2): ",
+      1,
+      2
+    );
+    jenisPaket = pilihPaketSatuan === 1 ? "Reguler" : "Kilat";
+  }
+
+  const daftarItem: DetailItemPesanan[] = [];
+  let tambahLagi = "n";
+
+  // ulangi input kalau pelanggan mau tambah lebih dari satu layanan/barang
+  do {
+    if (kategori === "Kiloan") {
+      console.log(`\nPilih Jenis Kiloan (Paket ${jenisPaket}):`);
+      console.log("1. Cuci Kering  (Reg: Rp 5.000 | Fast: Rp 6.000 | Exp: Rp 7.000 | Kilat: Rp 10.000 /kg)");
+      console.log("2. Cuci Setrika (Reg: Rp 6.000 | Fast: Rp 7.000 | Exp: Rp 8.000 | Kilat: Rp 12.000 /kg)");
+      console.log("3. Setrika Saja (60% dari tarif Cuci Setrika paket terpilih)");
+
+      const kodeKiloan = await bacaPilihanAngka(rl, "Pilih Jenis (1-3): ", 1, 3);
+      const beratKg = await bacaAngkaPositif(
+        rl,
+        "Masukkan Berat Cucian (kg): ",
+        false
+      );
+
+      const detail = hitungTarifKiloan(kodeKiloan, jenisPaket, beratKg);
+      daftarItem.push(detail);
+      console.log(
+        `[+] Ditambahkan: ${detail.namaLayanan} (${beratKg} kg) -> ${formatRupiah(
+          detail.subtotal
+        )}`
+      );
+    } else {
+      console.log(`\nDaftar Varian Item Laundry Satuan (Paket ${jenisPaket}):`);
+      for (const item of KATALOG_SATUAN) {
+        const hargaTampil =
+          jenisPaket === "Kilat" ? item.hargaReguler * 2 : item.hargaReguler;
+        console.log(
+          `${String(item.kode).padStart(2, " ")}. ${item.namaItem.padEnd(
+            20,
+            " "
+          )} : ${formatRupiah(hargaTampil)} /pcs`
+        );
+      }
+
+      const kodeItem = await bacaPilihanAngka(
+        rl,
+        "Pilih Nomor Barang (1-13): ",
+        1,
+        KATALOG_SATUAN.length
+      );
+      const itemTerpilih = KATALOG_SATUAN[kodeItem - 1];
+      const jumlahPcs = await bacaAngkaPositif(
+        rl,
+        `Masukkan Jumlah ${itemTerpilih.namaItem} (pcs): `,
+        true
+      );
+
+      const detail = hitungTarifSatuan(itemTerpilih, jenisPaket, jumlahPcs);
+      daftarItem.push(detail);
+      console.log(
+        `[+] Ditambahkan: ${detail.namaLayanan} (${jumlahPcs} pcs) -> ${formatRupiah(
+          detail.subtotal
+        )}`
+      );
+    }
+
+    tambahLagi = (
+      await rl.question("\nTambah layanan/item lain dalam pesanan ini? (y/n): ")
+    )
+      .trim()
+      .toLowerCase();
+  } while (tambahLagi === "y");
+
+  let totalKuantitas = 0;
+  let totalBayar = 0;
+  for (const item of daftarItem) {
+    totalKuantitas += item.kuantitas;
+    totalBayar += item.subtotal;
+  }
+
+  const waktuSekarang = new Date();
+  const noPesanan = generateNoPesanan(
+    waktuSekarang,
+    daftarPesanan,
+    setNoPesanan
+  );
+  const tanggalPemesanan = formatTanggalWaktu(waktuSekarang);
+  const estimasiPengambilan = hitungEstimasiPengambilan(
+    waktuSekarang,
+    jenisPaket
+  );
+
+  const pesananBaru: Pesanan = {
+    noPesanan,
+    namaPelanggan,
+    tanggalPemesanan,
+    estimasiPengambilan,
+    kategori,
+    jenisPaket,
+    daftarItem,
+    totalKuantitas: Number(totalKuantitas.toFixed(2)),
+    totalBayar,
+    status: "Antri",
+  };
+
+  simpanPesananKeSistem(pesananBaru);
+  console.log("\n[SUKSES] Pesanan berhasil dicatat!");
+  cetakNotaTransaksi(pesananBaru);
+}
+
+// menu 2: update progres cucian & konfirmasi saat diambil
+async function menuUpdateStatus(rl: readline.Interface): Promise<void> {
+  console.log("\n--- [2] UPDATE STATUS & PENGAMBILAN CUCIAN ---");
+  const kodeCari = (
+    await bacaTeksWajib(rl, "Masukkan No. Pesanan (contoh: 231126-01): ")
+  ).toUpperCase();
+
+  const pesanan = mapPesanan.get(kodeCari);
+
+  if (!pesanan) {
+    console.log(`[!] Pesanan dengan nomor "${kodeCari}" tidak ditemukan.`);
+    return;
+  }
+
+  console.log(`\nData Pesanan Ditemukan:`);
+  console.log(`- No. Pesanan    : ${pesanan.noPesanan}`);
+  console.log(`- Nama Pelanggan : ${pesanan.namaPelanggan}`);
+  console.log(`- Layanan/Paket  : ${pesanan.kategori} (${pesanan.jenisPaket})`);
+  console.log(`- Status Saat Ini: ${pesanan.status}`);
+
+  if (pesanan.status === "Diambil") {
+    console.log(
+      "[INFO] Cucian ini sudah berstatus 'Selesai (Diambil)' dan tidak dapat diubah lagi."
+    );
+    return;
+  }
+
+  const indeksSekarang = ALUR_STATUS.indexOf(pesanan.status);
+  const statusBerikutnya = ALUR_STATUS[indeksSekarang + 1];
+
+  console.log(`\nStatus berikutnya adalah: [ ${statusBerikutnya} ]`);
+  console.log("Pilih opsi pembaruan:");
+  console.log(`1. Lanjutkan ke tahap berikutnya (${statusBerikutnya})`);
+  console.log("2. Pilih manual status pengerjaan tertentu");
+  console.log("0. Batal");
+
+  const opsi = await bacaPilihanAngka(rl, "Pilihan (0-2): ", 0, 2);
+  if (opsi === 0) {
+    console.log("Pembaruan status dibatalkan.");
+    return;
+  }
+
+  let statusTujuan: StatusPesanan = statusBerikutnya;
+
+  if (opsi === 2) {
+    console.log("\nDaftar Status Pengerjaan:");
+    for (let i = 0; i < ALUR_STATUS.length; i++) {
+      console.log(`${i + 1}. ${ALUR_STATUS[i]}`);
+    }
+    const pilihStatus = await bacaPilihanAngka(
+      rl,
+      `Pilih Status Tujuan (1-${ALUR_STATUS.length}): `,
+      1,
+      ALUR_STATUS.length
+    );
+    statusTujuan = ALUR_STATUS[pilihStatus - 1];
+  }
+
+  // verifikasi ulang nama pelanggan biar cucian tidak tertukar saat serah terima
+  if (statusTujuan === "Diambil") {
+    console.log("\n--- KONFIRMASI SERAH TERIMA / PENGAMBILAN CUCIAN ---");
+    console.log(
+      "Untuk mencegah pakaian tertukar, verifikasi identitas pengambil:"
+    );
+    const konfirmasiNama = await bacaTeksWajib(
+      rl,
+      "Ketik ulang Nama Pelanggan sesuai nota: "
+    );
+
+    if (
+      konfirmasiNama.toLowerCase() !==
+      pesanan.namaPelanggan.trim().toLowerCase()
+    ) {
+      console.log(
+        `[GAGAL] Nama pelanggan tidak cocok! (Tercatat: "${pesanan.namaPelanggan}"). Serah terima dibatalkan.`
+      );
+      return;
+    }
+  }
+
+  pesanan.status = statusTujuan;
+  mapPesanan.set(pesanan.noPesanan, pesanan);
+
+  console.log(
+    `\n[SUKSES] Status pesanan ${pesanan.noPesanan} a.n. ${pesanan.namaPelanggan} berhasil diperbarui menjadi: ${pesanan.status}`
+  );
+}
+
+// menu 3: tampilkan daftar pesanan dengan opsi filter
+async function menuLihatDaftarPesanan(rl: readline.Interface): Promise<void> {
+  console.log("\n--- [3] LIHAT DAFTAR PESANAN ---");
+  if (daftarPesanan.length === 0) {
+    console.log("[INFO] Belum ada data pesanan yang tersimpan.");
+    return;
+  }
+
+  console.log("Pilih Tampilan Filter:");
+  console.log("1. Pesanan Aktif Saja (Belum Diambil)");
+  console.log("2. Filter Berdasarkan Status Tertentu");
+  console.log("3. Semua Riwayat Pesanan");
