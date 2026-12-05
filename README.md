@@ -47,7 +47,7 @@ Sistem CLI ini dirancang khusus untuk pemilik mitra dengan menu interaktif sebag
 
 1. **Tambah Pesanan Baru**
    * Mendukung kategori **Laundry Kiloan** (paket *Reguler, Fast, Express, Kilat*) dan **Laundry Satuan** (13 varian barang dengan paket *Reguler* dan *Kilat*).
-   * Menghasilkan **No. Pesanan unik otomatis** berformat `DDMMYY-XX` (tanggal, bulan, tahun, dan nomor urut harian).
+   * Menghasilkan **No. Pesanan otomatis** berformat `DDMMYY-XX` (tanggal, bulan, tahun, dan nomor urut harian).
    * Menghitung estimasi waktu pengambilan dan total biaya secara otomatis, lalu mencetak **Nota Transaksi Digital**.
 2. **Update Status & Pengambilan Cucian**
    * Memperbarui tahapan status secara terstruktur: `Antri` → `Dicuci` → `Disetrika` → `Siap Diambil` → `Selesai (Diambil)`.
